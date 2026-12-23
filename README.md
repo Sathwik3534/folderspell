@@ -33,13 +33,17 @@ Say it your own way. These are only examples.
 
 ## Get it
 
-Build it yourself with the compiler that is already inside Windows 11. There is nothing to install:
+1. **[Download Folderspell.zip](https://github.com/Sathwik3534/folderspell/releases/latest/download/Folderspell.zip)** and unpack it.
+2. Run `Folderspell.exe`. It makes a `Folderspell` folder in your user folder and opens it.
+3. Drop a file into one of the green folders and look in `done`.
+
+There is nothing to install. Look for the green folder near the clock to quit, or to start it with Windows.
+
+Windows may warn you the first time, because the program is new and not signed. If you would rather not trust a download, build the same program yourself in a few seconds with the compiler that is already inside Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
-
-Then run `bin\Folderspell.exe`. It makes a `Folderspell` folder in your user folder and opens it. Look for the green folder near the clock to quit or to start it with Windows.
 
 ## Good to know
 
@@ -54,7 +58,7 @@ Then run `bin\Folderspell.exe`. It makes a `Folderspell` folder in your user fol
 
 ## How it understands names
 
-Fixed rules, no AI guessing. [`src/Spells.cs`](src/Spells.cs) holds them, and [`tests/names.tsv`](tests/names.tsv) lists 619 names with what each must do, so a change shows exactly what else it moved. If your folder got a question mark and should not have, adding its name there is the best way to help.
+Fixed rules, no AI guessing. [`src/Spells.cs`](src/Spells.cs) holds them, and [`tests/names.tsv`](tests/names.tsv) lists 619 names with what each must do, so a change shows exactly what else it moved. If your folder got a question mark and should not have, [tell me the name](https://github.com/Sathwik3534/folderspell/issues/new?title=This+name+got+a+question+mark) and what you wanted it to do. That is the best way to help.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1 -Test
