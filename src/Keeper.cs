@@ -58,13 +58,13 @@ public sealed class Keeper : IDisposable
 
     bool LookAt(string dir)
     {
-        List<Spell> spells = Spells.Read(Path.GetFileName(dir)); bool can = spells.Count > 0 && spells.All(s => s.Does != "cutout");
+        List<Spell> spells = Spells.Read(Path.GetFileName(dir)); bool can = spells.Count > 0;
         List<string> files = Directory.GetFiles(dir).Where(Real).ToList(); Remembered(dir, files);
         // A brand new empty folder is probably still being named. Changing its icon now would interrupt the typing.
         if (can || named.Contains(dir) || files.Count > 0 || File.Exists(Path.Combine(dir, "desktop.ini")))
             Wear(dir, busy == dir ? Faces.Working : can ? Faces.For(spells[0]) : Faces.Unknown,
                 can ? "I will " + string.Join(", and ", spells.Select(s => s.Says)) + ". Drop files in and look in \"done\"."
-                : spells.Count > 0 ? "I understand \"" + spells.First(s => s.Does == "cutout").Says + "\", but I can't do that yet, so I do nothing." : "I don't understand this name, so I do nothing. Try other words.");
+                : "I don't understand this name, so I do nothing. Try other words.");
         if (!can) return false;
 
         var known = new HashSet<string>(Lines(dir)); Func<string, bool> old = key => known.Contains(key) || queued.Contains(dir + "|" + key);
@@ -156,6 +156,7 @@ public sealed class Keeper : IDisposable
         {
             try { if (Directory.Exists(work)) Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             lock (gate) { busy = null; queued.Remove(dir + "|" + key); }
+            GC.Collect();   // photos are large, and this program sits in the background: give the memory back straight away
             Soon(20);
         }
     }

@@ -15,7 +15,7 @@ using Microsoft.Win32;
 static class Program
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    static readonly string[] Starters = { "small enough for Discord", "just the audio", "make it a gif", "no sound", "remove location", "copy the text", "all into one pdf" };
+    static readonly string[] Starters = { "small enough for Discord", "just the audio", "make it a gif", "no sound", "remove location", "no background", "copy the text", "all into one pdf" };
 
     [STAThread]
     static void Main(string[] args)
@@ -58,7 +58,8 @@ Green means I understood. A grey question mark means I did not, and I do nothing
 
 Videos     small enough for Discord  |  under 8 MB  |  just the audio  |  no sound
            make it a gif  |  vertical for TikTok  |  2x  |  1.5x
-Photos     make smaller  |  small enough for email  |  jpg  |  png  |  black and white  |  crop for tiktok size
+Photos     no background  |  white background  |  make smaller  |  small enough for email
+           heic to jpg  |  png  |  black and white  |  crop for tiktok size
 Private    remove location  (photos and videos)
 Paper      copy the text  |  all into one pdf  |  to pdf
 Together   no sound and under 8 MB  |  vertical and small

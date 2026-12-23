@@ -12,6 +12,7 @@ public sealed class Spell
     public double Mb;        // shrink: the size to stay under, 0 when none was named
     public bool Exact;       // shrink: the person typed that size themselves
     public double By = 2;    // speed
+    public bool White;       // cutout: they asked for a white background, not a see-through one
 
     /// <summary>Added to the result's file name. Empty when the new file type already tells the story.</summary>
     public string Label
@@ -26,7 +27,7 @@ public sealed class Spell
                 case "speed": return Num(By) + "x";
                 case "gray": return "black and white";
                 case "private": return "no location";
-                case "cutout": return "no background";
+                case "cutout": return White ? "white background" : "no background";
                 default: return "";
             }
         }
@@ -46,7 +47,7 @@ public sealed class Spell
                 case "speed": return "play it at " + Num(By) + "x speed";
                 case "gray": return "make photos black and white";
                 case "private": return "remove the location and other hidden details";
-                case "cutout": return "cut out the background";
+                case "cutout": return White ? "put the main thing on a white background" : "cut out the background";
                 case "text": return "copy the words out of photos and PDFs";
                 case "merge": return "join everything into one PDF";
                 case "pdf": return "turn photos into PDFs";
@@ -109,7 +110,7 @@ public static class Spells
         if (Has(s, Gif)) add("gif");
         if (Has(s, Mute) && !Has(s, NotMute)) add("mute");
         if (!a.ContainsKey("mute") && Has(s, Audio)) add("audio");
-        if (Has(s, Cutout)) add("cutout");
+        if (Has(s, Cutout)) { add("cutout"); a["cutout"].White = Has(s, "white (?:background|bg)"); }
         if (Has(s, Private)) add("private");
         if (Has(s, Vertical)) add("vertical");
         if (Has(s, Text)) add("text");

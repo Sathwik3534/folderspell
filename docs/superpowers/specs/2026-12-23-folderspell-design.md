@@ -17,7 +17,7 @@
 5. A privacy job that cannot be confirmed must fail loudly, never quietly hand back a file that still holds the location.
 
 ## Commands
-shrink (with a size such as "under 10 MB" if named), audio, mute, gif, vertical, speed, jpg, png, black and white, remove location, text from photo, to PDF, everything into one PDF. "No background" is understood but not switched on yet: it needs a 4.3 MB model that Windows does not include.
+shrink (with a size such as "under 10 MB" if named), audio, mute, gif, vertical, speed, jpg, png, black and white, remove location, text from photo, to PDF, everything into one PDF, and no background or white background. That last one uses U2-Net small (4.6 MB, Apache 2.0), packed inside the program and run by Windows' own machine learning engine; it refuses photos with no clear subject.
 
 ## Approaches
 - **Windows' own media, photo, text and PDF features, in C#, built with the compiler already in Windows (picked).** Tiny file, no install, anyone can rebuild it in seconds. Limits: only formats Windows can open, and joined PDFs become pictures of pages.

@@ -68,6 +68,9 @@ static class Jobs
         r = Do("jpg", "phone.jpg"); Check(B(r).SequenceEqual(B(F("phone.jpg"))), "a JPG is already a JPG"); r = Do("png", "board.jpg"); Check(B(r)[1] == 'P', "png");
         r = Do("black and white", "board.jpg"); using (var b = new Bitmap(r)) { Color x = b.GetPixel(100, 30); Check(Math.Abs(x.R - x.G) < 6 && Math.Abs(x.G - x.B) < 6, "black and white"); }
         r = Do("make smaller", "phone.jpg"); using (var b = new Bitmap(r)) Check(b.Width > b.Height, "a shrunk photo is the right way up");
+        r = Do("no background", "ball.jpg"); using (var b = new Bitmap(r)) Check(r.EndsWith(".png") && b.Size == new Size(900, 600) && b.GetPixel(450, 300).A == 255 && b.GetPixel(450, 300).R > 180 && b.GetPixel(20, 20).A == 0 && b.GetPixel(880, 580).A == 0, "the ball stays and the background goes");
+        r = Do("white background", "ball.jpg"); using (var b = new Bitmap(r)) Check(r.EndsWith(".jpg") && b.GetPixel(20, 20).R > 250 && b.GetPixel(20, 20).B > 250 && b.GetPixel(450, 300).B < 120, "or turns white");
+        Check(Fails("no background", "blank.jpg").Contains("main thing"), "no subject, no guess");
         r = Do("copy the text", "board.jpg"); Check(File.ReadAllText(r).Contains("Friday"), "text from a photo"); r = Do("copy the text", "phone.jpg"); Check(File.ReadAllText(r).Contains("Friday"), "text from a photo taken sideways");
         string pdf = F("all.pdf"); Work.Join(new List<string> { F("board.jpg"), F("phone.jpg") }, pdf).GetAwaiter().GetResult(); Check(Holds(pdf, "/Count 2"), "two photos, two pages");
         string two = F("again.pdf"); Work.Join(new List<string> { pdf, F("board.png") }, two).GetAwaiter().GetResult(); Check(Holds(two, "/Count 3"), "a PDF and a photo join up"); r = Do("copy the text", "again.pdf"); Check(File.ReadAllText(r).Split(new[] { "Friday" }, StringSplitOptions.None).Length == 4, "all three pages can be read");
@@ -86,9 +89,8 @@ static class Jobs
             Check(soon(() => done("no sound").Length == 1), "a file that was waiting before the start is done");
             Directory.CreateDirectory(d("New folder")); Thread.Sleep(600); Check(icon("New folder") == null, "a folder still being named is left alone");
             Directory.Move(d("New folder"), d("holiday")); Check(soon(() => icon("holiday") == "unknown"), "an unknown name gets a question mark");
-            Directory.Move(d("holiday"), d("no background")); Thread.Sleep(600); Check(icon("no background") == "unknown", "something it cannot do yet gets a question mark too");
-            File.Copy(F("board.jpg"), d("no background\\board.jpg")); Thread.Sleep(1800); Check(done("no background").Length == 0, "and nothing happens there");
-            Directory.Move(d("no background"), d("png")); Check(soon(() => done("png").SequenceEqual(new[] { "board.png" })), "renamed to something it knows, it gets to work");
+            File.Copy(F("board.jpg"), d("holiday\\board.jpg")); Thread.Sleep(1800); Check(done("holiday").Length == 0, "and nothing happens there");
+            Directory.Move(d("holiday"), d("png")); Check(soon(() => done("png").SequenceEqual(new[] { "board.png" })), "renamed to something it knows, it gets to work");
             using (var slow = File.Create(d("no sound\\slow.mp4"))) { byte[] b = B(F("film.mp4")); slow.Write(b, 0, b.Length / 2); slow.Flush(); Thread.Sleep(2500); Check(done("no sound").Length == 1, "half a file is left alone"); slow.Write(b, b.Length / 2, b.Length - b.Length / 2); }
             Check(soon(() => done("no sound").Contains("slow - no sound.mp4")), "and done once it is complete");
             File.Copy(F("quiet.mp4"), d("no sound\\slow.mp4"), true); Check(soon(() => done("no sound").Contains("slow - no sound (2).mp4")) && done("no sound").Contains("slow - no sound.mp4"), "the same name again does not replace the first result");
@@ -110,6 +112,12 @@ static class Jobs
             b.Save(F("board.jpg"), ImageFormat.Jpeg); b.Save(F("plain.png"), ImageFormat.Png); b.RotateFlip(RotateFlipType.Rotate270FlipNone); b.Save(F("side.jpg"), ImageFormat.Jpeg);
         }
         using (var b = new Bitmap(300, 200)) { using (var g = Graphics.FromImage(b)) g.FillEllipse(Brushes.Orange, 50, 20, 150, 150); b.Save(F("clear.png"), ImageFormat.Png); }
+        using (var b = new Bitmap(900, 600)) using (var g = Graphics.FromImage(b))
+        {
+            g.Clear(Color.FromArgb(120, 150, 165)); b.Save(F("blank.jpg"), ImageFormat.Jpeg);
+            using (var shape = new System.Drawing.Drawing2D.GraphicsPath()) { shape.AddEllipse(300, 150, 300, 300); using (var shade = new System.Drawing.Drawing2D.PathGradientBrush(shape) { CenterColor = Color.FromArgb(255, 190, 60), SurroundColors = new[] { Color.FromArgb(200, 70, 10) } }) g.FillPath(shade, shape); }
+            b.Save(F("ball.jpg"), ImageFormat.Jpeg);
+        }
         byte[] exif = { 0xFF, 0xE1, 0, 0x22, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4D, 0x4D, 0, 0x2A, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0 };
         byte[] xmp = Encoding.ASCII.GetBytes("http://ns.adobe.com/xap/1.0/\0<exif:GPSLatitude>51,30.042N</exif:GPSLatitude>"), side = B(F("side.jpg"));
         File.WriteAllBytes(F("phone.jpg"), side.Take(2).Concat(exif).Concat(new byte[] { 0xFF, 0xE1, 0, (byte)(xmp.Length + 2) }).Concat(xmp).Concat(side.Skip(2)).Concat(Encoding.ASCII.GetBytes("a hidden film, GPSLatitude")).ToArray());

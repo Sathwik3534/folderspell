@@ -70,7 +70,7 @@ public static class Faces
         font = Icons;
         switch (face)
         {
-            case "shrink": return "\uE73F"; case "audio": return "\uE8D6"; case "mute": return "\uE74F"; case "vertical": return "\uE8EA"; case "private": return "\uE72E"; case "gray": return "\uE793";
+            case "shrink": return "\uE73F"; case "audio": return "\uE8D6"; case "mute": return "\uE74F"; case "vertical": return "\uE8EA"; case "private": return "\uE72E"; case "gray": return "\uE793"; case "cutout": return "\uE8C6";
             default: font = Letters; return "\u2713";
         }
     }

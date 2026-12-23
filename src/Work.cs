@@ -66,6 +66,7 @@ public static class Work
             case "text": Need(k, s, Kind.Photo, Kind.Pdf); return await ReadText(f, stem + ".txt");
             case "pdf": Need(k, s, Kind.Photo); await Join(new List<string> { f }, stem + ".pdf"); return stem + ".pdf";
             case "private": Need(k, s, Kind.Photo, Kind.Video); return await Private(f, ext, stem);
+            case "cutout": Need(k, s, Kind.Photo); return await CutOut(f, s, stem);
             default: throw new Sorry("I understand \"" + s.Says + "\", but I can't do it yet.");
         }
     }
@@ -330,6 +331,11 @@ public static class Work
         }
         if (s.Exact && Size(made) > limit) throw new Sorry("I could not get this photo under " + s.Mb.ToString("0.##") + " MB.");
         return Size(made) >= size ? Copy(f, stem + "-same" + Path.GetExtension(f)) : made;
+    }
+
+    static async Task<string> CutOut(string f, Spell s, string stem)
+    {
+        Pixels p = await Load(f, 0); await Cutout.Apply(p.Bgra, p.W, p.H); p.Clear = true; return await SavePhoto(p, s.White ? ".jpg" : ".png", stem, 0.92);
     }
 
     static async Task<string> Private(string f, string ext, string stem)
